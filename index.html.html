@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>İşYar - İşini tap</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f4f6fa;color:#202b3c}
+header{background:#152b49;color:white;padding:18px 7%;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:27px;font-weight:bold;color:#55d6a0}
+header a{color:white;text-decoration:none;margin-left:20px}
+.hero{text-align:center;padding:55px 15px;background:#203e63;color:white}
+.hero h1{font-size:36px;margin:0 0 12px}
+.hero p{color:#dbe5f0}
+.search{max-width:650px;margin:25px auto 0;display:flex;gap:8px}
+input,select{padding:13px;border:1px solid #ddd;border-radius:7px;font-size:15px;width:100%}
+button{background:#12a879;color:white;border:0;border-radius:7px;padding:13px 20px;font-size:15px;cursor:pointer}
+button:hover{background:#09865f}
+.container{max-width:1050px;margin:35px auto;padding:0 18px}
+h2{margin-bottom:20px}
+.jobs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:15px}
+.job{background:white;padding:20px;border-radius:10px;border:1px solid #e5e9ef}
+.job h3{margin-top:0;color:#203e63}
+.job p{color:#5d6877}
+.contact{display:inline-block;margin-top:8px;color:#07865e;font-weight:bold;text-decoration:none}
+.formbox{background:white;padding:25px;border-radius:10px;max-width:650px}
+.formbox input{margin-bottom:12px}
+.formbox button{width:100%;margin-top:5px}
+footer{text-align:center;background:#152b49;color:white;padding:25px;margin-top:50px}
+@media(max-width:600px){header{padding:15px;flex-direction:column;gap:12px}.hero h1{font-size:28px}.search{flex-direction:column}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">İşYar</div>
+  <nav>
+    <a href="#jobs">İş elanları</a>
+    <a href="#add">Elan yerləşdir</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <h1>İşini tap, fürsətini yarat!</h1>
+  <p>Özünə uyğun işi İşYar-da axtar.</p>
+  <div class="search">
+    <input id="searchInput" placeholder="Vəzifə, şəhər və ya iş qrafiki...">
+    <button onclick="searchJobs()">Axtar</button>
+  </div>
+</section>
+
+<main class="container">
+  <section id="jobs">
+    <h2>Son iş elanları</h2>
+    <div class="jobs" id="jobList"></div>
+  </section>
+
+  <section id="add" style="margin-top:45px">
+    <h2>İş elanı yerləşdir</h2>
+    <div class="formbox">
+      <input id="title" placeholder="Vəzifənin adı">
+      <input id="place" placeholder="Şəhər və ya rayon">
+      <input id="salary" placeholder="Əməkhaqqı (məsələn: 500 AZN)">
+      <input id="time" placeholder="İş qrafiki">
+      <input id="phone" placeholder="Əlaqə nömrəsi">
+      <button onclick="addJob()">Elanı yerləşdir</button>
+    </div>
+  </section>
+</main>
+
+<footer>© 2026 İşYar | Öz işini tap!</footer>
+
+<script>
+const samples = [
+ {title:"Satış məsləhətçisi",place:"Bakı",salary:"600 AZN",time:"Tam iş günü",phone:"0500000000"},
+ {title:"Ofisiant",place:"Bakı",salary:"500 AZN",time:"Növbəli",phone:"0500000000"},
+ {title:"Operator",place:"Sumqayıt",salary:"550 AZN",time:"Tam iş günü",phone:"0500000000"}
+];
+
+let jobs = JSON.parse(localStorage.getItem("ishyarlans") || "null");
+if(!jobs || !jobs.length){
+ jobs=samples;
+ localStorage.setItem("ishyarlans",JSON.stringify(jobs));
+}
+
+function showJobs(list){
+ const area=document.getElementById("jobList");
+ area.innerHTML="";
+ if(list.length===0){
+  area.textContent="Axtarışa uyğun elan tapılmadı.";
+  return;
+ }
+ list.forEach(job=>{
+  const card=document.createElement("div");
+  card.className="job";
+  const h=document.createElement("h3");
+  h.textContent=job.title;
+  card.appendChild(h);
+  [job.place,job.salary,job.time].forEach(value=>{
+   const p=document.createElement("p");
+   p.textContent=value || "";
+   card.appendChild(p);
+  });
+  const a=document.createElement("a");
+  a.className="contact";
+  a.textContent="Əlaqə: "+(job.phone || job.contact || "");
+  a.href="tel:"+(job.phone || job.contact || "");
+  card.appendChild(a);
+  area.appendChild(card);
+ });
+}
+
+function searchJobs(){
+ const q=document.getElementById("searchInput").value.toLocaleLowerCase("az").trim();
+ const filtered=jobs.filter(job=>
+  [job.title,job.place,job.salary,job.time].join(" ").toLocaleLowerCase("az").includes(q)
+ );
+ showJobs(filtered);
+}
+
+function addJob(){
+ const title=document.getElementById("title").value.trim();
+ const place=document.getElementById("place").value.trim();
+ const salary=document.getElementById("salary").value.trim();
+ const time=document.getElementById("time").value.trim();
+ const phone=document.getElementById("phone").value.trim();
+
+ if(!title || !place || !salary || !time || !phone){
+  alert("Zəhmət olmasa bütün xanaları doldur.");
+  return;
+ }
+
+ jobs.unshift({title,place,salary,time,phone});
+ localStorage.setItem("ishyarlans",JSON.stringify(jobs));
+ showJobs(jobs);
+
+ document.querySelectorAll(".formbox input").forEach(input=>input.value="");
+ alert("Elan əlavə edildi!");
+ document.getElementById("jobs").scrollIntoView({behavior:"smooth"});
+}
+
+showJobs(jobs);
+</script>
+</body>
+</html>
